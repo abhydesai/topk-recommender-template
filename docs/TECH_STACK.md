@@ -26,3 +26,5 @@ Update it in the same change that adds or replaces a choice.
   backend. This repo has no frontend, so it sets up only that half.
 - `npm run check` to run the checks, with `lefthook` for the pre-commit hook, as
   `docs/agents/CHECKS.md` names them. Node.js is needed for the checks only.
+- `ai-code-review` to review pull requests, run by
+  `.github/workflows/review-pull-requests.yaml`. `docs/agents/REVIEW.md` describes it.
