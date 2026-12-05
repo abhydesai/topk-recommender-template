@@ -45,8 +45,8 @@ Update this section in the change that builds a part.
 | The ranking function `recommend_top_k` | Built |
 | The two fit functions: item similarity and popularity | Built |
 | The split, the hit count and the comparison | Built |
-| The CSV reader | Not yet built |
-| The two commands and the sample file | Not yet built |
+| The CSV reader | Built |
+| The two commands and the sample file | Built |
 
 ## How it works
 

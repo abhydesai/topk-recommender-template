@@ -73,8 +73,8 @@ def compare_with_popularity(
     if users_evaluated == 0:
         raise ValueError("the split hid no item, so no user can be scored")
 
-    # Both scorers are fitted on the training history only, so neither has seen an
-    # item it is scored on.
+    # Both scorers are fitted on the training history only, so neither has seen a
+    # user's choice of the item hidden from that user.
     candidate_hits = count_hits(fit_candidate(hold_out.train), hold_out, k)
     popularity_hits = count_hits(fit_popularity(hold_out.train), hold_out, k)
     return Comparison(
