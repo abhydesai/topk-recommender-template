@@ -18,3 +18,8 @@ Run this after the review fixes and before the merge.
 ## Mistakes seen once
 
 Add one line per mistake at the end: the date and what went wrong.
+
+- 2026-12-04: a test's expected value was one a wrong implementation also gives, for
+  example an expected order that was already alphabetical by item id.
+- 2026-12-04: a document said how the code works without the code being read first, for
+  example a "where it attaches" row that left out `HoldOut`.
