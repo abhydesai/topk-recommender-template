@@ -117,3 +117,17 @@ built.
   scores for them and ties in score are ordered by popularity.
 - Rejected or not built: every scorer returns an empty mapping for an unknown user. The
   popularity scorer would have to keep the set of known users only to make that check.
+
+### 2026-12-04: the run on a public dataset uses MovieLens 100K, and its data stays out of the repo
+
+- Why: it is small and widely used for this kind of scorer, and its licence allows
+  research use. The licence does not allow redistribution, so the README holds the
+  numbers and the steps to repeat the run.
+- Rejected or not built: committing the data or a converted copy of it; a conversion
+  script in the repo.
+
+### 2026-12-04: the template has `docs/agents/START.md`
+
+- Why: it tells the agent of someone who starts from the template how to begin: what to
+  ask, what to run, and what to change.
+- Rejected or not built: the README's section on swap points as the only guidance.

@@ -113,12 +113,12 @@ The types, the swap points, the formulas, the errors and the rules are in
 | Other sources: a database, an event stream, another file format | A new source function that returns interactions, named in `command_line.py` |
 | Other models: matrix factorisation, similarity between users, a learned model | A new fit function that returns a scorer, named in `command_line.py` |
 | One cut in time for every user, in place of each user's last item | A new split function, passed to `compare_with_popularity` |
-| Several hidden items per user, or repeated splits | A new split function and the hit count in `compare_with_popularity` |
+| Several hidden items per user, or repeated splits | A new split function, `HoldOut`, which holds one item per user, and the hit count in `compare_with_popularity` |
 | More metrics, such as NDCG and coverage | Beside the hit count in `compare_with_popularity`, as new fields on `Comparison` |
 | A test of whether the difference between the two hit rates is chance | In `compare_with_popularity`, which holds both hit counts on the same users |
 | Ratings, counts of repeats, weights and negative feedback | A field on `Interaction`, `build_history` where repeats are joined, and the scorers |
 | More weight for recent choices | Inside a scorer, using the timestamps, which `History` would need to keep |
-| Attributes of users or items, for an item nobody has chosen yet | A second source, and a new fit function that reads it |
+| Attributes of users or items, for an item nobody has chosen yet | A second source, a new fit function that reads it, and the candidates in `recommend_top_k`, which are the items in the history |
 | Rules on which items may be shown, such as availability | The step in `recommend_top_k` that leaves out chosen items |
 | Reordering for variety or business weights | In `recommend_top_k`, after the order and before the cut to k |
 | Recommending an item the user already chose | The same step in `recommend_top_k`, and the split, where a repeat becomes a target |

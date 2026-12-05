@@ -5,7 +5,8 @@ functions, how each step decides, the errors and the rules.
 
 ## The input file
 
-A CSV file in UTF-8 with a header row.
+A CSV file in UTF-8 with a header row. A byte-order mark at the start of the file is
+accepted.
 
 | Column | Rule |
 |---|---|
@@ -175,6 +176,7 @@ no result, and returns 1.
 | Input | Message names |
 |---|---|
 | A file that cannot be opened | The path |
+| A file the `csv` module cannot parse | The path |
 | A header without `user_id`, `item_id` or `timestamp` | The missing column |
 | A blank `user_id` or `item_id` | The line |
 | A timestamp that is not a finite number | The line |
@@ -193,7 +195,7 @@ and the comparison has a known direction. Ids have the forms `user_001` and `ite
 | Rows | 1,780 |
 | Hidden groups of items | 5, of 12 items each |
 | Choices per user | 6 to 12 distinct items |
-| Share of a user's choices drawn from the user's own group | 0.8 |
+| Chance that one draw of a choice is from the user's own group | 0.8 |
 
 `data/make_sample_interactions.py` writes the file, from a fixed seed, so a run of it
 gives the same file again. Each user belongs to one group. A choice drawn from the own
