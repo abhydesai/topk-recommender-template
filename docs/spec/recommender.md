@@ -24,7 +24,7 @@ The package is `topk_recommender/`, on the standard library only.
 | Module | What it holds |
 |---|---|
 | `interaction_history.py` | `Interaction`, `History` and `build_history` |
-| `swap_points.py` | The types of the three swap points |
+| `swap_points.py` | The types of the three swap points, and `HoldOut` |
 | `read_interactions_csv.py` | The built source |
 | `recommend_top_k.py` | `Recommendation` and the one ranking function |
 | `item_similarity_scorer.py` | The built fit function |
