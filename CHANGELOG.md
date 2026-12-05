@@ -8,6 +8,8 @@ the same day adds a number, as in `2026-12-04.1`.
 
 ## Unreleased
 
+## 2026-12-04.1
+
 - The README has a second example of a fit function, which wraps alternating least
   squares from the `implicit` library.
 - The README's run on MovieLens 100K compares the built scorer with three methods of
