@@ -5,7 +5,8 @@ functions, how each step decides, the errors and the rules.
 
 ## The input file
 
-A CSV file in UTF-8 with a header row.
+A CSV file in UTF-8 with a header row. A byte-order mark at the start of the file is
+accepted.
 
 | Column | Rule |
 |---|---|
@@ -175,6 +176,7 @@ no result, and returns 1.
 | Input | Message names |
 |---|---|
 | A file that cannot be opened | The path |
+| A file the `csv` module cannot parse | The path |
 | A header without `user_id`, `item_id` or `timestamp` | The missing column |
 | A blank `user_id` or `item_id` | The line |
 | A timestamp that is not a finite number | The line |

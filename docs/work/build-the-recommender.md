@@ -51,7 +51,7 @@ Stage 5
 
 Stage 6
 
-- [ ] 9. The README: the two commands, the input file, how to replace each swap point,
+- [x] 9. The README: the two commands, the input file, how to replace each swap point,
       and the files. The architecture diagram is checked against the code. Proof: on a
       fresh clone, the README's commands alone give a list and a comparison.
 - [ ] 10. One run by hand on a public dataset, after its licence terms are checked. The
@@ -60,12 +60,13 @@ Stage 6
 
 ## Open questions
 
-- Which public dataset step 10 uses. MovieLens 100K is proposed, and its licence terms
-  are not checked yet.
-- Whether this template gets its own `docs/agents/START.md` for someone who starts from
-  it, as `llm-gateway-template` has.
+None. Step 10 uses MovieLens 100K. Its licence allows research use and forbids
+redistribution, so the data is downloaded for the run and stays out of the repo. The
+template has its own `docs/agents/START.md`.
 
 ## Notes for the next session
 
 Stage 1 is merged: the checks, the hooks, the CI workflow and the pull request
-review workflow are on `main`. Stages 2 to 5 are built. Start at step 9.
+review workflow are on `main`. Stages 2 to 5 are built. Step 9 is done: the README's two commands were run on a
+fresh clone, and the architecture diagram was compared with `command_line.py` and needed
+no change. Start at step 10.

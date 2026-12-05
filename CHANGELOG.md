@@ -17,3 +17,8 @@ the same day adds a number, as in `2026-12-04.1`.
   often a scorer's lists and the popularity lists hold it.
 - Added the CSV reader, the commands `recommend` and `evaluate`, and a made-up sample
   file, `data/sample_interactions.csv`.
+- The CSV reader accepts a file that starts with a byte-order mark, and reports a file
+  the `csv` module cannot parse as an input error with the path.
+- Added `docs/agents/START.md`, the steps an agent follows once to make the recommender
+  someone's own, and the README sections on the commands, the input file and the swap
+  points.
