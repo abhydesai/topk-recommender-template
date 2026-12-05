@@ -13,3 +13,5 @@ the same day adds a number, as in `2026-12-04.1`.
   that the caller supplies.
 - Added the two fit functions, `fit_item_similarity` and `fit_popularity`. A user who is
   not in the history gets the most popular items.
+- Added `compare_with_popularity`, which hides each user's last item and counts how
+  often a scorer's lists and the popularity lists hold it.
