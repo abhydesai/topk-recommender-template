@@ -1,6 +1,6 @@
 # Build the recommender
 
-Status: planned
+Status: in progress
 
 ## What and why
 
@@ -19,15 +19,15 @@ review before its merge.
 
 Stage 1
 
-- [ ] 1. Checks, hooks and CI as `docs/agents/CHECKS.md` describes, for the Python half
+- [x] 1. Checks, hooks and CI as `docs/agents/CHECKS.md` describes, for the Python half
       only, with the agent hooks for Claude Code. Proof: `npm run check` passes on a
       placeholder module and test, and the `check` job passes on GitHub. Then delete
       `docs/agents/START.md` and "Starting a new project" from `AGENTS.md`.
 
 Stage 2
 
-- [ ] 2. `interaction_history.py`: the types and `build_history`. Proof: rules 7 and 8.
-- [ ] 3. `swap_points.py` and `recommend_top_k.py`, with a scorer written in the tests.
+- [x] 2. `interaction_history.py`: the types and `build_history`. Proof: rules 7 and 8.
+- [x] 3. `swap_points.py` and `recommend_top_k.py`, with a scorer written in the tests.
       Proof: rules 1 to 6.
 
 Stage 3
@@ -67,4 +67,5 @@ Stage 6
 
 ## Notes for the next session
 
-The documents are written and nothing is built. Start at step 1.
+Stage 1 is merged: the checks, the hooks, the CI workflow and the pull request
+review workflow are on `main`. Steps 2 and 3 are written. Start at step 4.
