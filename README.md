@@ -15,10 +15,16 @@ it reads.
 
 ## Status
 
-The build is in progress. The history, the ranking function, the two scorers and the
-evaluation are built. The CSV reader and the two commands are not, so there is nothing
-to run yet. `docs/SPEC.md` lists what is built, and
-`docs/work/build-the-recommender.md` holds the build steps. This README gains the commands and the setup when they exist.
+The build is in progress. Every part in `docs/SPEC.md` is built, and both commands run
+on the sample file:
+
+```sh
+uv run python -m topk_recommender recommend data/sample_interactions.csv user_001 --k 5
+uv run python -m topk_recommender evaluate data/sample_interactions.csv --k 5
+```
+
+What remains is the rest of this README and one run on a public dataset.
+`docs/work/build-the-recommender.md` holds the build steps.
 
 ## How it works
 

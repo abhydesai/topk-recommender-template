@@ -162,6 +162,8 @@ uv run python -m topk_recommender recommend <csv> <user_id> --k <k>
 uv run python -m topk_recommender evaluate <csv> --k <k>
 ```
 
+`--k` has no default and must be given.
+
 `recommend` prints a JSON array of objects with `item_id` and `score`, best first.
 `evaluate` prints a JSON object with the fields of `Comparison`. Both exit with 0.
 
@@ -186,12 +188,17 @@ and the comparison has a known direction. Ids have the forms `user_001` and `ite
 
 | Property | Value |
 |---|---|
-| Users | About 200 |
+| Users | 200 |
 | Items | 60 |
-| Hidden groups of items | 5 |
-| Choices per user | 6 to 12, mostly from the user's own group |
+| Rows | 1,780 |
+| Hidden groups of items | 5, of 12 items each |
+| Choices per user | 6 to 12 distinct items |
+| Share of a user's choices drawn from the user's own group | 0.8 |
 
-The exact file is fixed in build step 8, and the README then states how it was made.
+`data/make_sample_interactions.py` writes the file, from a fixed seed, so a run of it
+gives the same file again. Each user belongs to one group. A choice drawn from the own
+group favours some of its items, so that a few items are popular, and every other choice
+is drawn from all 60 items.
 
 ## Rules
 

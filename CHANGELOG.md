@@ -15,3 +15,5 @@ the same day adds a number, as in `2026-12-04.1`.
   not in the history gets the most popular items.
 - Added `compare_with_popularity`, which hides each user's last item and counts how
   often a scorer's lists and the popularity lists hold it.
+- Added the CSV reader, the commands `recommend` and `evaluate`, and a made-up sample
+  file, `data/sample_interactions.csv`.

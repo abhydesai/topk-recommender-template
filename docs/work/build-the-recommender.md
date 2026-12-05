@@ -43,8 +43,8 @@ Stage 4
 
 Stage 5
 
-- [ ] 7. `read_interactions_csv.py`. Proof: rule 17.
-- [ ] 8. `command_line.py`, `__main__.py` and `data/sample_interactions.csv`. Proof:
+- [x] 7. `read_interactions_csv.py`. Proof: rule 17.
+- [x] 8. `command_line.py`, `__main__.py` and `data/sample_interactions.csv`. Proof:
       rule 18. By hand, `evaluate` on the sample file shows more hits for the built
       scorer than for popularity, and three users' lists are checked against scores
       worked by hand.
@@ -68,4 +68,4 @@ Stage 6
 ## Notes for the next session
 
 Stage 1 is merged: the checks, the hooks, the CI workflow and the pull request
-review workflow are on `main`. Stages 2 to 4 are built. Start at step 7.
+review workflow are on `main`. Stages 2 to 5 are built. Start at step 9.
