@@ -45,7 +45,7 @@ class Interaction:
 @dataclass(frozen=True)
 class History:
     items_by_user: Mapping[str, tuple[str, ...]]  # distinct items, oldest first
-    users_by_item: Mapping[str, frozenset[str]]   # its keys are every known item
+    users_by_item: Mapping[str, frozenset[str]]  # its keys are every known item
 
 
 @dataclass(frozen=True)
@@ -95,19 +95,26 @@ A replacement is named in `command_line.py`. No other module changes.
 ```python
 def build_history(interactions: Iterable[Interaction]) -> History: ...
 
+
 def read_interactions_csv(csv_path: Path) -> list[Interaction]: ...
+
 
 def fit_item_similarity(history: History) -> Scorer: ...
 
+
 def fit_popularity(history: History) -> Scorer: ...
+
 
 def recommend_top_k(
     scorer: Scorer, history: History, user_id: str, k: int
 ) -> list[Recommendation]: ...
 
+
 def hold_out_last_item(history: History) -> HoldOut: ...
 
+
 def count_hits(scorer: Scorer, hold_out: HoldOut, k: int) -> int: ...
+
 
 def compare_with_popularity(
     history: History,
@@ -115,6 +122,7 @@ def compare_with_popularity(
     k: int,
     split: SplitHistory = hold_out_last_item,
 ) -> Comparison: ...
+
 
 def main(argv: Sequence[str] | None = None) -> int: ...
 ```
