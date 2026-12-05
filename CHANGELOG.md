@@ -8,6 +8,15 @@ the same day adds a number, as in `2026-12-04.1`.
 
 ## Unreleased
 
+- The README has a second example of a fit function, which wraps alternating least
+  squares from the `implicit` library.
+- The README's run on MovieLens 100K compares the built scorer with three methods of
+  `implicit`, and gives a range for each difference in hits.
+- The README names the two tests that name the built fit function, which a replacement
+  must also be named in.
+- `docs/agents/START.md` step 4 refers to the README heading "Change the code" by the
+  name an earlier bullet of the step gives it.
+
 ## 2026-12-04
 
 The first version. It holds everything `docs/SPEC.md` describes:
