@@ -10,4 +10,6 @@ the same day adds a number, as in `2026-12-04.1`.
 
 - Added `build_history`, which builds a history from interactions.
 - Added `recommend_top_k`, which ranks the items a user has not chosen with a scorer
-  that the caller supplies. No scorer is built yet.
+  that the caller supplies.
+- Added the two fit functions, `fit_item_similarity` and `fit_popularity`. A user who is
+  not in the history gets the most popular items.

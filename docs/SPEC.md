@@ -43,7 +43,7 @@ Update this section in the change that builds a part.
 | The history: `Interaction`, `History` and `build_history` | Built |
 | The types of the three swap points | Built |
 | The ranking function `recommend_top_k` | Built |
-| The two fit functions: item similarity and popularity | Not yet built |
+| The two fit functions: item similarity and popularity | Built |
 | The split, the hit count and the comparison | Not yet built |
 | The CSV reader | Not yet built |
 | The two commands and the sample file | Not yet built |

@@ -108,3 +108,12 @@ built.
 - Why: it is the command `docs/agents/CHECKS.md` names, and `llm-gateway-template` runs
   its checks the same way.
 - Rejected or not built: a Makefile or bare `uv run` commands.
+
+### 2026-12-04: a scorer must not raise for an unknown user, and what it returns is its own choice
+
+- Why: the popularity scorer does not look at the user, so it returns every item's
+  popularity for anyone, and a replacement that ignores the user is likely. A new user
+  still gets the most popular items from the similarity scorer, because it returns no
+  scores for them and ties in score are ordered by popularity.
+- Rejected or not built: every scorer returns an empty mapping for an unknown user. The
+  popularity scorer would have to keep the set of known users only to make that check.

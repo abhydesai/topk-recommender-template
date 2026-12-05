@@ -32,9 +32,9 @@ Stage 2
 
 Stage 3
 
-- [ ] 4. `popularity_scorer.py`. Proof: rule 8 through a list, rule 4, and the second
+- [x] 4. `popularity_scorer.py`. Proof: rule 8 through a list, rule 4, and the second
       half of rule 10.
-- [ ] 5. `item_similarity_scorer.py`. Proof: rules 9 and 10.
+- [x] 5. `item_similarity_scorer.py`. Proof: rules 9 and 10.
 
 Stage 4
 
@@ -68,4 +68,4 @@ Stage 6
 ## Notes for the next session
 
 Stage 1 is merged: the checks, the hooks, the CI workflow and the pull request
-review workflow are on `main`. Steps 2 and 3 are written. Start at step 4.
+review workflow are on `main`. Stages 2 and 3 are built. Start at step 6.

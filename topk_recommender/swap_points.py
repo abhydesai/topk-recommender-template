@@ -12,7 +12,10 @@ class Scorer(Protocol):
     """What a fit function returns: scores of items for one user."""
 
     def score_items(self, user_id: str) -> Mapping[str, float]:
-        """Return a finite score per item. An item left out has a score of zero."""
+        """Return a finite score per item, and raise no error for an unknown user.
+
+        An item left out has a score of zero.
+        """
         ...
 
 

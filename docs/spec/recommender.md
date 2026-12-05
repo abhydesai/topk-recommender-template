@@ -85,7 +85,7 @@ SplitHistory = Callable[[History], HoldOut]
 | Swap point | What is built | What a replacement must hold |
 |---|---|---|
 | `ReadInteractions` | `read_interactions_csv` | It returns every interaction. The order does not matter |
-| `FitScorer` | `fit_item_similarity`, and `fit_popularity` for the baseline | The scorer it returns reads nothing but the history it was given. `score_items` returns a finite number for any items, an item it leaves out has a score of zero, and an unknown user gets an empty mapping and no error |
+| `FitScorer` | `fit_item_similarity`, and `fit_popularity` for the baseline | The scorer it returns reads nothing but the history it was given. `score_items` returns a finite number for any items, an item it leaves out has a score of zero, and an unknown user raises no error. What it returns for an unknown user is its own choice |
 | `SplitHistory` | `hold_out_last_item` | No user's hidden item is in that user's training items, and the history it was given is not changed |
 
 A replacement is named in `command_line.py`. No other module changes.
@@ -140,6 +140,10 @@ def main(argv: Sequence[str] | None = None) -> int: ...
   it once, for every two items that share a user, by walking each user's items.
 - Score. The built scorer's score for a user and an item is the sum of the item's
   similarities to each item the user has chosen.
+- New user. A user who is not in the history has chosen nothing, so every item is a
+  candidate. This is the cold-start case. The similarity scorer returns an empty
+  mapping for such a user, so every score is zero and the list is the popularity
+  order. The popularity scorer returns the same scores as for any other user.
 - Candidates. The candidates for a user are the items in the history that the user has
   not chosen. A score the scorer returns for any other item is ignored.
 - Order. Candidates are ordered by score from high to low, then by popularity from high
