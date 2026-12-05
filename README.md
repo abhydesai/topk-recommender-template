@@ -94,8 +94,9 @@ these numbers show that the commands work and not how good the method is.
 
 `--k` has no default. Both commands exit with 0. An input error, such as a file that
 cannot be opened or a row with a blank user, is printed on standard error with exit
-code 1 and names the path or the line. A wrong command line, such as a missing `--k`,
-prints the usage and exits with 2.
+code 1. The message names what is at fault, for example the path of the file or the
+line of the row. A wrong command line, such as a missing `--k`, prints the usage and
+exits with 2.
 
 Each command reads the file and builds the scorer again. Nothing is saved between
 commands.
@@ -162,7 +163,9 @@ constant. No other module changes.
 
 A function from a path to interactions. The built one reads the CSV file above. A
 reader of a database or of another file format takes its place. It must return every
-interaction, in any order.
+interaction. The order matters only between interactions with equal timestamps, which
+keep the order they are returned in. For a user whose last two choices have equal
+timestamps, that order decides which one `evaluate` hides.
 
 ### The fit function
 

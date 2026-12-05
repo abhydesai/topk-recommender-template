@@ -56,7 +56,7 @@ common cases.
 | Another method, or a built scorer that does not beat popularity in step 2 | A new function of the type `FitScorer` |
 | The data is too large for dictionaries in memory | A new fit function over sparse matrices or approximate search |
 | Some items may not be shown | The step in `recommend_top_k` that leaves out chosen items |
-| An item the user already chose may be recommended again | The same step in `recommend_top_k`. To score it in `evaluate`, `build_history` must keep repeats and the split must make a repeat a target |
+| An item the user already chose may be recommended again | The same step in `recommend_top_k`. To score it in `evaluate`, `build_history` must keep repeats, the split must make a repeat a target, and the rule that a hidden item is not in the user's training items must change |
 | The result is judged by one cut in time for every user | A new function of the type `SplitHistory`, and timestamps kept on `History`, which holds only each user's order |
 | The result is judged by several hidden items per user | A new split, a `HoldOut` that holds several items per user, and a change to `count_hits` |
 | Another measure, such as NDCG | A new field on `Comparison`, beside the hit count |
@@ -80,7 +80,9 @@ points" in `README.md` says what each replacement must hold.
 - `.github/workflows/review-pull-requests.yaml`: it runs `ai-code-review` on every pull
   request, and each run is paid. If the person uses that review, ask them to add
   `OPENROUTER_API_KEY` and `ANTHROPIC_API_KEY` to the repo's Actions secrets. If not,
-  delete the workflow and the line on `ai-code-review` in `docs/TECH_STACK.md`.
+  delete the workflow, the line on `ai-code-review` in `docs/TECH_STACK.md`, and in
+  `README.md` the workflow's row in "Files". In both cases, remove from `README.md` the
+  paragraph on the inherited workflow under "Change the template".
 - `docs/SPEC.md`: rewrite "What the app does" for this recommender. Keep the rest, and
   update it in each change that alters how the recommender works.
 - `docs/DECISIONS.md`: keep it. Its entries say why the recommender works as it does.

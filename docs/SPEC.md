@@ -121,7 +121,7 @@ The types, the swap points, the formulas, the errors and the rules are in
 | Attributes of users or items, for an item nobody has chosen yet | A second source, a new fit function that reads it, and the candidates in `recommend_top_k`, which are the items in the history |
 | Rules on which items may be shown, such as availability | The step in `recommend_top_k` that leaves out chosen items |
 | Reordering for variety or business weights | In `recommend_top_k`, after the order and before the cut to k |
-| Recommending an item the user already chose | The same step in `recommend_top_k`, `build_history`, which keeps a repeated pair once, and the split, where a repeat becomes a target |
+| Recommending an item the user already chose | The same step in `recommend_top_k`, `build_history`, which keeps a repeated pair once, and the split, where a repeat becomes a target and the rule that a hidden item is not in the user's training items no longer holds |
 | Settings on the model, such as a limit on similar items kept, and their tuning | Parameters of a fit function, and a loop around `compare_with_popularity` |
 | A saved model, and updates without a rebuild | Between the fit and the ranking in `command_line.py` |
 | An HTTP service, and lists for all users in one run | A new entry module beside `command_line.py` that calls `recommend_top_k` |

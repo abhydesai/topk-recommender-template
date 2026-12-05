@@ -81,6 +81,7 @@
 
   <!-- The evaluate command -->
   <text class="row mono" x="410" y="272">evaluate</text>
+  <text class="note" style="text-anchor: start" x="484" y="272">its four steps run in compare_with_popularity, which works out the hit rates</text>
 
   <path class="flow" d="M295 128 L295 288" marker-end="url(#arrow)"/>
 
@@ -101,7 +102,7 @@
 
   <rect class="box" x="790" y="290" width="150" height="72" rx="6"/>
   <text class="name" x="865" y="314">Count</text>
-  <text class="what" x="865" y="332">hits and hit rates</text>
+  <text class="what" x="865" y="332">hits for each scorer</text>
   <text class="function mono" x="865" y="350">count_hits</text>
 
   <line class="flow" x1="370" y1="326" x2="408" y2="326" marker-end="url(#arrow)"/>
