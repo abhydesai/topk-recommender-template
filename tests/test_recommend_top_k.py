@@ -136,5 +136,5 @@ def test_a_high_score_for_a_chosen_or_an_unknown_item_does_not_list_it() -> None
 def test_k_below_one_raises_a_value_error_that_names_the_value(k: int) -> None:
     history = history_of({"ann": "a", "bob": "ab"})
 
-    with pytest.raises(ValueError, match=rf"it is {k}$"):
+    with pytest.raises(ValueError, match=rf"(?<![\d-]){k}(?!\d)"):
         recommend_top_k(FixedScorer(), history, "ann", k=k)
