@@ -1,6 +1,6 @@
 # Build the recommender
 
-Status: planned
+Status: in progress
 
 ## What and why
 
@@ -19,7 +19,7 @@ review before its merge.
 
 Stage 1
 
-- [ ] 1. Checks, hooks and CI as `docs/agents/CHECKS.md` describes, for the Python half
+- [x] 1. Checks, hooks and CI as `docs/agents/CHECKS.md` describes, for the Python half
       only, with the agent hooks for Claude Code. Proof: `npm run check` passes on a
       placeholder module and test, and the `check` job passes on GitHub. Then delete
       `docs/agents/START.md` and "Starting a new project" from `AGENTS.md`.
@@ -67,4 +67,5 @@ Stage 6
 
 ## Notes for the next session
 
-The documents are written and nothing is built. Start at step 1.
+Stage 1 is merged: the checks, the hooks, the CI workflow and the pull request
+review workflow are on `main`. Start at step 2.
