@@ -19,15 +19,40 @@ def history_of(items_by_user: Mapping[str, str]) -> History:
 
 
 def test_similarity_equals_the_formula_worked_by_hand_and_is_symmetric() -> None:
-    # a and b have four users each and share two: 2 / sqrt(4 * 4) = 0.5.
+    # a has four users, b has nine, and they share two: 2 / sqrt(4 * 9) = 2 / 6.
+    only_b = {f"only_b_{number}": "b" for number in range(7)}
     history = history_of(
-        {"u1": "ab", "u2": "ab", "u3": "a", "u4": "a", "u5": "b", "u6": "b"}
+        {"both_1": "ab", "both_2": "ab", "only_a_1": "a", "only_a_2": "a", **only_b}
     )
 
     scorer = fit_item_similarity(history)
 
-    assert scorer.score_items("u3")["b"] == pytest.approx(0.5)
-    assert scorer.score_items("u5")["a"] == pytest.approx(0.5)
+    assert scorer.score_items("only_a_1")["b"] == pytest.approx(2 / 6)
+    assert scorer.score_items("only_b_0")["a"] == pytest.approx(2 / 6)
+
+
+def test_scores_are_equal_whatever_the_order_of_rows_with_equal_timestamps() -> None:
+    # With these users, adding t's three similarities in another order gives a
+    # different last digit, so the scores are compared exactly.
+    rows = [
+        Interaction("ann", "x", 1.0),
+        Interaction("ann", "y", 1.0),
+        Interaction("ann", "z", 1.0),
+        Interaction("bob", "x", 1.0),
+        Interaction("bob", "y", 1.0),
+        Interaction("bob", "z", 1.0),
+        Interaction("bob", "t", 1.0),
+        Interaction("cat", "x", 1.0),
+        Interaction("dan", "z", 1.0),
+    ]
+    moved = [rows[2], rows[0], rows[1], *rows[3:]]
+
+    lists = [
+        recommend_top_k(fit_item_similarity(history), history, "ann", k=5)
+        for history in (build_history(rows), build_history(moved))
+    ]
+
+    assert lists[0] == lists[1]
 
 
 def test_a_score_is_the_sum_of_the_similarities_to_each_chosen_item() -> None:
