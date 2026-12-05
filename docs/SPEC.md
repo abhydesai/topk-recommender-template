@@ -75,8 +75,8 @@ The command `evaluate` takes a file and k, and follows this path:
 1. Source and history, as above.
 2. Split. Each user's last item is hidden. The rest is the training history. A user
    with one item is not scored.
-3. Fit. The scorer under test and the popularity scorer are each built from the
-   training history only.
+3. Fit. The scorer under test, called the candidate, and the popularity scorer are
+   each built from the training history only.
 4. Rank. Both lists are made for every scored user by the same fixed function.
 5. Count. A hit is a user whose hidden item is in the list. The comparison is printed as
    JSON: the users scored, and the hits and hit rate at k for each of the two.
@@ -112,7 +112,7 @@ The types, the swap points, the formulas, the errors and the rules are in
 |---|---|
 | Other sources: a database, an event stream, another file format | A new source function that returns interactions, named in `command_line.py` |
 | Other models: matrix factorisation, similarity between users, a learned model | A new fit function that returns a scorer, named in `command_line.py` |
-| One cut in time for every user, in place of each user's last item | A new split function, passed to `compare_with_popularity` |
+| One cut in time for every user, in place of each user's last item | A new split function, passed to `compare_with_popularity`, and the timestamps, which `History` would need to keep |
 | Several hidden items per user, or repeated splits | A new split function, `HoldOut`, which holds one item per user, and the hit count in `compare_with_popularity` |
 | More metrics, such as NDCG and coverage | Beside the hit count in `compare_with_popularity`, as new fields on `Comparison` |
 | A test of whether the difference between the two hit rates is chance | In `compare_with_popularity`, which holds both hit counts on the same users |
@@ -121,7 +121,7 @@ The types, the swap points, the formulas, the errors and the rules are in
 | Attributes of users or items, for an item nobody has chosen yet | A second source, a new fit function that reads it, and the candidates in `recommend_top_k`, which are the items in the history |
 | Rules on which items may be shown, such as availability | The step in `recommend_top_k` that leaves out chosen items |
 | Reordering for variety or business weights | In `recommend_top_k`, after the order and before the cut to k |
-| Recommending an item the user already chose | The same step in `recommend_top_k`, and the split, where a repeat becomes a target |
+| Recommending an item the user already chose | The same step in `recommend_top_k`, `build_history`, which keeps a repeated pair once, and the split, where a repeat becomes a target and the rule that a hidden item is not in the user's training items no longer holds |
 | Settings on the model, such as a limit on similar items kept, and their tuning | Parameters of a fit function, and a loop around `compare_with_popularity` |
 | A saved model, and updates without a rebuild | Between the fit and the ranking in `command_line.py` |
 | An HTTP service, and lists for all users in one run | A new entry module beside `command_line.py` that calls `recommend_top_k` |

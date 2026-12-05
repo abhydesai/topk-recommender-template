@@ -8,6 +8,10 @@ the same day adds a number, as in `2026-12-04.1`.
 
 ## Unreleased
 
+## 2026-12-04
+
+The first version. It holds everything `docs/SPEC.md` describes:
+
 - Added `build_history`, which builds a history from interactions.
 - Added `recommend_top_k`, which ranks the items a user has not chosen with a scorer
   that the caller supplies.
@@ -24,3 +28,6 @@ the same day adds a number, as in `2026-12-04.1`.
   points.
 - The README records one run on MovieLens 100K, a public dataset that is not in the
   repo.
+- The README shows how to call the functions from Python, what each swap point's
+  replacement must hold, an example of another fit function, and the parts that are not
+  swap points.

@@ -85,7 +85,7 @@ SplitHistory = Callable[[History], HoldOut]
 
 | Swap point | What is built | What a replacement must hold |
 |---|---|---|
-| `ReadInteractions` | `read_interactions_csv` | It returns every interaction. The order does not matter |
+| `ReadInteractions` | `read_interactions_csv` | It returns every interaction. The order matters only between interactions with equal timestamps, which keep it |
 | `FitScorer` | `fit_item_similarity`, and `fit_popularity` for the baseline | The scorer it returns reads nothing but the history it was given. `score_items` returns a finite number for any items, an item it leaves out has a score of zero, and an unknown user raises no error. What it returns for an unknown user is its own choice |
 | `SplitHistory` | `hold_out_last_item` | No user's hidden item is in that user's training items, and the history it was given is not changed |
 
@@ -167,6 +167,10 @@ uv run python -m topk_recommender evaluate <csv> --k <k>
 
 `recommend` prints a JSON array of objects with `item_id` and `score`, best first.
 `evaluate` prints a JSON object with the fields of `Comparison`. Both exit with 0.
+
+A wrong command line, such as a missing `--k` or a k that is not a whole number, is
+refused by the argument parser before `main` reads the file. It prints the usage on
+standard error and exits with 2.
 
 ## Errors
 
