@@ -54,7 +54,7 @@ Stage 6
 - [x] 9. The README: the two commands, the input file, how to replace each swap point,
       and the files. The architecture diagram is checked against the code. Proof: on a
       fresh clone, the README's commands alone give a list and a comparison.
-- [ ] 10. One run by hand on a public dataset, after its licence terms are checked. The
+- [x] 10. One run by hand on a public dataset, after its licence terms are checked. The
       dataset is downloaded and not committed. The README records the comparison, and
       the pull request says what was compared.
 
@@ -69,4 +69,5 @@ template has its own `docs/agents/START.md`.
 Stage 1 is merged: the checks, the hooks, the CI workflow and the pull request
 review workflow are on `main`. Stages 2 to 5 are built. Step 9 is done: the README's two commands were run on a
 fresh clone, and the architecture diagram was compared with `command_line.py` and needed
-no change. Start at step 10.
+no change. Step 10 is done: the README holds the run on MovieLens 100K. What is left is
+to close this file and open the pull request of stage 6.

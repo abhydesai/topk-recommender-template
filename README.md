@@ -144,6 +144,48 @@ leaves out, such as ratings and an HTTP service, is listed with where each would
 in the
 ["Not built" table of `docs/SPEC.md`](docs/SPEC.md#not-built-and-where-each-attaches).
 
+## A run on a public dataset
+
+On MovieLens 100K the built scorer finds more hidden items than popularity does, by a
+smaller margin than on the sample file. The run was made once by hand, on Dec 4 2026.
+
+MovieLens 100K holds ratings of movies, collected by GroupLens at the University of
+Minnesota. Each rating was read as one interaction, whatever its value, because the
+template has no ratings.
+
+| Scorer | Users scored | Hits at k of 10 | Hit rate at k of 10 |
+|---|---|---|---|
+| Similarity between items, the built scorer | 943 | **103** | **0.109** |
+| Popularity | 943 | 81 | 0.086 |
+
+<sub>Bold marks the better of the two numbers.</sub><br>
+<sub>A hit is a user whose hidden item, the last one they rated, is in their list of
+10.</sub><br>
+<sub>The file has 100,000 ratings by 943 users of 1,682 items.</sub><br>
+<sub>For 415 of the 943 users, two or more ratings share the latest timestamp. The
+hidden item is then the one that comes last in the file, whose order is random.</sub>
+
+The built scorer has 103 hits among the 943 users and popularity has 81. The template
+has no test of whether a difference of this size is chance, so the run shows that the
+commands work on data that was not made for them, and not how large the gain is.
+
+The data is not in this repo, because its licence does not allow redistribution. To
+repeat the run, download it and write the three columns:
+
+```sh
+curl -O https://files.grouplens.org/datasets/movielens/ml-100k.zip
+unzip ml-100k.zip ml-100k/u.data
+awk -F'\t' 'BEGIN { print "user_id,item_id,timestamp" } { print $1 "," $2 "," $4 }' \
+  ml-100k/u.data > movielens_100k.csv
+uv run python -m topk_recommender evaluate movielens_100k.csv --k 10
+```
+
+The licence terms are in the dataset's
+[README](https://files.grouplens.org/datasets/movielens/ml-100k-README.txt). The dataset
+is described in: F. Maxwell Harper and Joseph A. Konstan. 2015. The MovieLens Datasets:
+History and Context. ACM Transactions on Interactive Intelligent Systems 5, 4, Article
+19. https://doi.org/10.1145/2827872
+
 ## Change the template
 
 `npm run check` runs the formatter check, the linter, the type checker, the secrets

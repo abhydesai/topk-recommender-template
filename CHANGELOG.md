@@ -22,3 +22,5 @@ the same day adds a number, as in `2026-12-04.1`.
 - Added `docs/agents/START.md`, the steps an agent follows once to make the recommender
   someone's own, and the README sections on the commands, the input file and the swap
   points.
+- The README records one run on MovieLens 100K, a public dataset that is not in the
+  repo.
