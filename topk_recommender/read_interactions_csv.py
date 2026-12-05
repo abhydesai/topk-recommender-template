@@ -13,12 +13,15 @@ REQUIRED_COLUMNS = ("user_id", "item_id", "timestamp")
 def read_interactions_csv(csv_path: Path) -> list[Interaction]:
     """Read every row of the file as an interaction, or raise ValueError for bad input."""
     try:
-        with csv_path.open(encoding="utf-8", newline="") as csv_file:
+        # utf-8-sig drops a byte-order mark at the start, and reads a file without one.
+        with csv_path.open(encoding="utf-8-sig", newline="") as csv_file:
             reader = csv.DictReader(csv_file)
             _check_header(reader.fieldnames or [], csv_path)
             return [_read_row(row, reader.line_num, csv_path) for row in reader]
     except OSError as error:
         raise ValueError(f"cannot open {csv_path}: {error.strerror}") from error
+    except csv.Error as error:
+        raise ValueError(f"cannot read {csv_path}: {error}") from error
 
 
 def _check_header(columns: Sequence[str], csv_path: Path) -> None:

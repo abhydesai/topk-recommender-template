@@ -74,3 +74,25 @@ def test_a_bad_row_raises_a_value_error_with_its_line(
 
     with pytest.raises(ValueError, match="line 3"):
         read_interactions_csv(csv_path)
+
+
+@pytest.mark.parametrize("byte_order_mark", ["﻿", ""])
+def test_a_file_is_read_with_or_without_a_byte_order_mark(
+    tmp_path: Path, byte_order_mark: str
+) -> None:
+    csv_path = write_csv(
+        tmp_path, byte_order_mark + "user_id,item_id,timestamp\nann,a,1\n"
+    )
+
+    assert read_interactions_csv(csv_path) == [Interaction("ann", "a", 1.0)]
+
+
+def test_a_file_the_csv_module_rejects_raises_a_value_error_with_the_path(
+    tmp_path: Path,
+) -> None:
+    # The csv module raises csv.Error for a field longer than its limit of 131,072.
+    too_long = "x" * 200_000
+    csv_path = write_csv(tmp_path, f"user_id,item_id,timestamp\nann,{too_long},1\n")
+
+    with pytest.raises(ValueError, match="interactions.csv"):
+        read_interactions_csv(csv_path)

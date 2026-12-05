@@ -193,7 +193,7 @@ and the comparison has a known direction. Ids have the forms `user_001` and `ite
 | Rows | 1,780 |
 | Hidden groups of items | 5, of 12 items each |
 | Choices per user | 6 to 12 distinct items |
-| Share of a user's choices drawn from the user's own group | 0.8 |
+| Chance that one draw of a choice is from the user's own group | 0.8 |
 
 `data/make_sample_interactions.py` writes the file, from a fixed seed, so a run of it
 gives the same file again. Each user belongs to one group. A choice drawn from the own
