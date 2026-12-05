@@ -15,8 +15,8 @@ it reads.
 
 ## Status
 
-The build is in progress. The history, the ranking function and the two scorers are
-built. The evaluation, the CSV reader and the two commands are not, so there is nothing
+The build is in progress. The history, the ranking function, the two scorers and the
+evaluation are built. The CSV reader and the two commands are not, so there is nothing
 to run yet. `docs/SPEC.md` lists what is built, and
 `docs/work/build-the-recommender.md` holds the build steps. This README gains the commands and the setup when they exist.
 

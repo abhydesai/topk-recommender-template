@@ -38,7 +38,7 @@ Stage 3
 
 Stage 4
 
-- [ ] 6. `compare_with_popularity.py`: the split, the hit count and the comparison.
+- [x] 6. `compare_with_popularity.py`: the split, the hit count and the comparison.
       Proof: rules 11 to 16.
 
 Stage 5
@@ -68,4 +68,4 @@ Stage 6
 ## Notes for the next session
 
 Stage 1 is merged: the checks, the hooks, the CI workflow and the pull request
-review workflow are on `main`. Stages 2 and 3 are built. Start at step 6.
+review workflow are on `main`. Stages 2 to 4 are built. Start at step 7.
