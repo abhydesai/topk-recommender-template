@@ -228,7 +228,7 @@ wheels = [
 
 [[package]]
 name = "topk-recommender-template"
-version = "2026.12.4"
+version = "2026.12.4.1"
 source = { virtual = "." }
 
 [package.dev-dependencies]
