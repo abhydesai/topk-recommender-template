@@ -56,18 +56,39 @@ def test_a_user_who_has_chosen_every_item_gets_an_empty_list() -> None:
 
 
 def test_a_list_is_ordered_by_score_then_popularity_then_item_id() -> None:
-    # Popularity without ann: b has 1 user, c has 2, d has 2, e has 1.
+    # Popularity: b has 1 user, c has 2, d has 2, e has 1. The expected order goes
+    # against the order of the item ids at the score and again at the popularity.
     history = history_of({"ann": "a", "bob": "bcd", "cat": "cde"})
-    scorer = FixedScorer({"ann": {"b": 9.0, "c": 1.0, "d": 1.0, "e": 1.0}})
+    scorer = FixedScorer({"ann": {"b": 1.0, "c": 1.0, "d": 1.0, "e": 9.0}})
 
     recommendations = recommend_top_k(scorer, history, "ann", k=4)
 
     assert recommendations == [
-        Recommendation("b", 9.0),
+        Recommendation("e", 9.0),
         Recommendation("c", 1.0),
         Recommendation("d", 1.0),
-        Recommendation("e", 1.0),
+        Recommendation("b", 1.0),
     ]
+
+
+def test_an_item_the_scorer_leaves_out_ranks_as_zero_above_a_negative_score() -> None:
+    history = history_of({"ann": "a", "bob": "bcd"})
+    scorer = FixedScorer({"ann": {"b": -1.0, "d": 1.0}})
+
+    recommendations = recommend_top_k(scorer, history, "ann", k=3)
+
+    assert recommendations == [
+        Recommendation("d", 1.0),
+        Recommendation("c", 0.0),
+        Recommendation("b", -1.0),
+    ]
+
+
+def test_k_of_one_returns_only_the_best_item() -> None:
+    history = history_of({"ann": "a", "bob": "bcd"})
+    scorer = FixedScorer({"ann": {"c": 2.0, "d": 1.0}})
+
+    assert recommend_top_k(scorer, history, "ann", k=1) == [Recommendation("c", 2.0)]
 
 
 def test_equal_input_gives_an_equal_list_whatever_the_order_of_the_rows() -> None:
@@ -115,5 +136,5 @@ def test_a_high_score_for_a_chosen_or_an_unknown_item_does_not_list_it() -> None
 def test_k_below_one_raises_a_value_error_that_names_the_value(k: int) -> None:
     history = history_of({"ann": "a", "bob": "ab"})
 
-    with pytest.raises(ValueError, match=str(k)):
+    with pytest.raises(ValueError, match=rf"it is {k}$"):
         recommend_top_k(FixedScorer(), history, "ann", k=k)

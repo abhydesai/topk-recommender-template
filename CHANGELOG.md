@@ -7,3 +7,7 @@ A version is named by its date and is a git tag of the same name. A second versi
 the same day adds a number, as in `2026-12-04.1`.
 
 ## Unreleased
+
+- Added `build_history`, which builds a history from interactions.
+- Added `recommend_top_k`, which ranks the items a user has not chosen with a scorer
+  that the caller supplies. No scorer is built yet.
