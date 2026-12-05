@@ -240,7 +240,8 @@ and `evaluate` still compares it with popularity on the same users.
 
 Two tests in `tests/test_command_line.py` compare a command's output with the built fit
 function, `fit_item_similarity`, by name. Name the new function there too, or the test
-of `recommend` fails.
+of `recommend` fails. That test also expects the list `c` then `d`, which another method
+may order differently.
 
 ### An example: a fit function from a library
 
@@ -293,6 +294,9 @@ def fit_implicit_als(history: History) -> Scorer:
         for user, chosen in history.items_by_user.items()
         for item in chosen
     ]
+    if not pairs:
+        # An empty history has nothing to fit, and no user to give a score to.
+        return FactorScorer(np.empty((0, 0)), np.empty((0, 0)), {}, ())
     rows, columns = zip(*pairs, strict=True)
     chosen_matrix = csr_matrix(
         (np.ones(len(pairs), dtype=np.float32), (rows, columns)),
@@ -392,9 +396,11 @@ built" table of `docs/SPEC.md` says where one attaches.</sub>
 
 The built scorer is 22.0 hits above popularity, with a range of 1.0 to 42.0, and
 alternating least squares is 24.0 above the built scorer, with a range of 5.6 to 42.8.
-No range includes zero and each is wide, so the order of the three methods holds on
-this data and the size of each gap is uncertain. This is one dataset, with every rating
-read as a choice, so it does not show the order on other data.
+Each of the three ranges is above zero and each is wide, so the direction of each
+difference holds for these users and its size is uncertain. The ranges resample the
+users and keep the five fitted seeds, so they do not cover another set of seeds, and
+the table has no range between the two factorisations. This is one dataset, with every
+rating read as a choice, so it does not show the same differences on other data.
 
 The data is not in this repo, because its licence does not allow redistribution. To
 repeat the first two rows, download it into a folder beside the repo, so that no file
