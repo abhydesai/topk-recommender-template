@@ -55,15 +55,17 @@ common cases.
 | An item nobody has chosen must be recommended | A second source for what is known about items, a new fit function that reads it, and a change to the candidates in `recommend_top_k`, which are the items in the history |
 | Another method, or a built scorer that does not beat popularity in step 2 | A new function of the type `FitScorer` |
 | The data is too large for dictionaries in memory | A new fit function over sparse matrices or approximate search |
-| Some items may not be shown, or chosen items may be shown again | The step in `recommend_top_k` that leaves out chosen items |
-| The result is judged by one cut in time for every user | A new function of the type `SplitHistory` |
+| Some items may not be shown | The step in `recommend_top_k` that leaves out chosen items |
+| An item the user already chose may be recommended again | The same step in `recommend_top_k`. To score it in `evaluate`, `build_history` must keep repeats and the split must make a repeat a target |
+| The result is judged by one cut in time for every user | A new function of the type `SplitHistory`, and timestamps kept on `History`, which holds only each user's order |
 | The result is judged by several hidden items per user | A new split, a `HoldOut` that holds several items per user, and a change to `count_hits` |
 | Another measure, such as NDCG | A new field on `Comparison`, beside the hit count |
 | Lists for all users in one run, or a service | A new entry module beside `command_line.py` that calls `recommend_top_k` |
 
 Show the person the list of what their answers need, in the order you would build it,
 and say what stays as it is. Wait for the person to agree to the list. A swap point is
-replaced in the constants at the top of `topk_recommender/command_line.py`.
+replaced in the constants at the top of `topk_recommender/command_line.py`, and "Swap
+points" in `README.md` says what each replacement must hold.
 
 ## 4. Make the repo the person's own
 
@@ -76,15 +78,18 @@ replaced in the constants at the top of `topk_recommender/command_line.py`.
   version" followed by the version in the template's `CHANGELOG.md`. Write the answers
   on the way of working under "Before the merge" and "Commits and pushes".
 - `.github/workflows/review-pull-requests.yaml`: it runs `ai-code-review` on every pull
-  request and needs the two keys `docs/agents/REVIEW.md` names. Delete it if the person
-  does not use that review.
+  request, and each run is paid. If the person uses that review, ask them to add
+  `OPENROUTER_API_KEY` and `ANTHROPIC_API_KEY` to the repo's Actions secrets. If not,
+  delete the workflow and the line on `ai-code-review` in `docs/TECH_STACK.md`.
 - `docs/SPEC.md`: rewrite "What the app does" for this recommender. Keep the rest, and
   update it in each change that alters how the recommender works.
 - `docs/DECISIONS.md`: keep it. Its entries say why the recommender works as it does.
   Add an entry for each choice made in step 3, with what was turned down.
 - `CHANGELOG.md`: replace its entries with one line that names the template version the
   project started from.
-- `pyproject.toml`: set `name`, `description` and `version`.
+- `pyproject.toml`: set `name`, `description` and `version`, then run `uv lock`. Set
+  `name` in `package.json` too. The package folder `topk_recommender` keeps its name
+  unless the person asks for another.
 - `data/`: keep the sample file while the README's commands use it.
 - `LICENSE`: it is the template's MIT license. Ask the person which license their
   project has. The MIT license asks that the template's copyright and permission notice

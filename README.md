@@ -92,8 +92,35 @@ uv run python -m topk_recommender evaluate data/sample_interactions.csv --k 5
 The sample file is made up so that the built scorer does better than popularity, so
 these numbers show that the commands work and not how good the method is.
 
-`--k` has no default. An input error, such as a file that cannot be opened, is printed
-on standard error with exit code 1.
+`--k` has no default. Both commands exit with 0. An input error, such as a file that
+cannot be opened or a row with a blank user, is printed on standard error with exit
+code 1 and names the path or the line. A wrong command line, such as a missing `--k`,
+prints the usage and exits with 2.
+
+Each command reads the file and builds the scorer again. Nothing is saved between
+commands.
+
+## Use it from Python
+
+The commands call four functions, which a program can call itself. In a Python session
+started in the repo's folder with `uv run python`:
+
+```python
+from pathlib import Path
+
+from topk_recommender.interaction_history import build_history
+from topk_recommender.item_similarity_scorer import fit_item_similarity
+from topk_recommender.read_interactions_csv import read_interactions_csv
+from topk_recommender.recommend_top_k import recommend_top_k
+
+history = build_history(read_interactions_csv(Path("data/sample_interactions.csv")))
+scorer = fit_item_similarity(history)
+for recommendation in recommend_top_k(scorer, history, "user_001", k=3):
+    print(recommendation.item_id, recommendation.score)
+```
+
+The scorer is built once and serves any number of users. `compare_with_popularity` in
+`topk_recommender/compare_with_popularity.py` is the function behind `evaluate`.
 
 ## The input file
 
@@ -118,31 +145,118 @@ user_200,item_18,1700184330
 ## Swap points
 
 A swap point is a part with one built implementation that someone starting from the
-template is likely to replace. Each is a type in `topk_recommender/swap_points.py`. To
-replace one, write a function of that type and name it in the matching constant at the
-top of `topk_recommender/command_line.py`. No other module changes.
+template is likely to replace. There are three. Each is a type in
+`topk_recommender/swap_points.py`, and each is named once, in a constant at the top of
+`topk_recommender/command_line.py`.
 
-| Swap point | Type | Constant | What is built | File of the built function |
+| Swap point | Type | Constant | Built function | File of the built function |
 |---|---|---|---|---|
-| The source | `ReadInteractions` | `READ_INTERACTIONS` | `read_interactions_csv`, a reader of the CSV file above | `topk_recommender/read_interactions_csv.py` |
-| The fit function | `FitScorer` | `FIT_SCORER` | `fit_item_similarity`, which scores an item by its similarity to the items the user has chosen | `topk_recommender/item_similarity_scorer.py` |
-| The split | `SplitHistory` | `SPLIT_HISTORY` | `hold_out_last_item`, which hides each user's last item for `evaluate` | `topk_recommender/compare_with_popularity.py` |
+| The source | `ReadInteractions` | `READ_INTERACTIONS` | `read_interactions_csv` | `topk_recommender/read_interactions_csv.py` |
+| The fit function | `FitScorer` | `FIT_SCORER` | `fit_item_similarity` | `topk_recommender/item_similarity_scorer.py` |
+| The split | `SplitHistory` | `SPLIT_HISTORY` | `hold_out_last_item` | `topk_recommender/compare_with_popularity.py` |
 
-- The source is a function from a path to interactions. A reader of a database or of
-  another file format takes its place.
-- The fit function takes a history and returns a scorer, an object whose `score_items`
-  gives a number to each item for one user. A new method, such as matrix factorisation,
-  is a new fit function. The ranking stays the same for every scorer: chosen items are
-  left out, the rest are ordered, and the list is cut to k.
-  `topk_recommender/popularity_scorer.py` is a second fit function to read, and the one
-  `evaluate` compares against.
-- The split takes a history and returns a training history with one hidden item per
-  scored user. One cut in time for every user is another split.
+To replace one, write a function of its type in a new module and name it in the
+constant. No other module changes.
 
-`docs/spec/recommender.md` says what a replacement must hold for each. What the template
-leaves out, such as ratings and an HTTP service, is listed with where each would attach
-in the
+### The source
+
+A function from a path to interactions. The built one reads the CSV file above. A
+reader of a database or of another file format takes its place. It must return every
+interaction, in any order.
+
+### The fit function
+
+A function from a history to a scorer. A scorer is an object whose `score_items` takes a
+user and returns a number per item, where a higher number is a better match. The built
+one scores an item by its similarity to the items the user has chosen. A new method,
+such as matrix factorisation, is a new fit function.
+
+A replacement must hold these:
+
+- The scorer reads nothing but the history its fit function was given.
+- `score_items` returns finite numbers. An item it leaves out has a score of zero.
+- A user who is not in the history raises no error.
+
+`topk_recommender/popularity_scorer.py` is a second fit function, of 25 lines, to read
+as an example.
+
+### The split
+
+A function from a history to a training history and one hidden item per scored user.
+It is used by `evaluate` only. The built one hides each user's last item. A replacement
+must not leave a user's hidden item in that user's training items, and must not change
+the history it was given.
+
+### An example: another fit function
+
+This fit function scores an item by the users who chose it: each of them adds the
+number of items they share with the user. Save it as
+`topk_recommender/user_overlap_scorer.py`:
+
+```python
+"""A fit function: an item scores by what its users share with the user."""
+
+from collections import defaultdict
+from collections.abc import Mapping
+from dataclasses import dataclass
+
+from topk_recommender.interaction_history import History
+from topk_recommender.swap_points import Scorer
+
+
+@dataclass(frozen=True)
+class UserOverlapScorer:
+    """A scorer in which each other user adds the items they share with the user."""
+
+    history: History
+
+    def score_items(self, user_id: str) -> Mapping[str, float]:
+        """Return a score for each item chosen by a user who shares an item."""
+        scores: defaultdict[str, float] = defaultdict(float)
+        for chosen in self.history.items_by_user.get(user_id, ()):
+            for other_user in self.history.users_by_item[chosen]:
+                if other_user != user_id:
+                    for item in self.history.items_by_user[other_user]:
+                        scores[item] += 1.0
+        return dict(scores)
+
+
+def fit_user_overlap(history: History) -> Scorer:
+    """Build the scorer, which keeps the history and computes on each request."""
+    return UserOverlapScorer(history)
+```
+
+Then, in `topk_recommender/command_line.py`, import it and change one constant:
+
+```python
+FIT_SCORER: FitScorer = fit_user_overlap
+```
+
+Both commands now use it. `recommend` still leaves out the items the user has chosen,
+and `evaluate` still compares it with popularity on the same users.
+
+### What stays the same for every replacement
+
+These parts are not swap points. A use that needs one of them changed edits the module
+itself.
+
+| Part | What it fixes | File |
+|---|---|---|
+| `build_history` | A user and item pair counts once, at its earliest time. The history keeps each user's items in time order and does not keep the timestamps | `topk_recommender/interaction_history.py` |
+| `recommend_top_k` | The candidates are the items in the history that the user has not chosen. They are ordered by score, then by popularity, then by item id, and cut to k | `topk_recommender/recommend_top_k.py` |
+| `compare_with_popularity` | The baseline is popularity, the measure is the hit rate at k, and each scored user has one hidden item | `topk_recommender/compare_with_popularity.py` |
+
+### What the template leaves out
+
+The built scorer holds every similarity in dictionaries in memory, and its work grows
+with the square of the number of items a user has chosen. The run on MovieLens 100K
+below is the largest it has been run on. A larger use replaces the fit function.
+
+Everything else the template leaves out, such as ratings, an item nobody has chosen yet
+and an HTTP service, is listed with where each would attach in the
 ["Not built" table of `docs/SPEC.md`](docs/SPEC.md#not-built-and-where-each-attaches).
+`docs/spec/recommender.md` has the types, the formulas, the errors and the rules the
+tests check.
 
 ## A run on a public dataset
 
@@ -170,14 +284,17 @@ has no test of whether a difference of this size is chance, so the run shows tha
 commands work on data that was not made for them, and not how large the gain is.
 
 The data is not in this repo, because its licence does not allow redistribution. To
-repeat the run, download it and write the three columns:
+repeat the run, download it into a folder beside the repo, so that no file of it can be
+committed, and write the three columns. From the repo's folder:
 
 ```sh
-curl -O https://files.grouplens.org/datasets/movielens/ml-100k.zip
-unzip ml-100k.zip ml-100k/u.data
+mkdir ../movielens-100k
+curl -o ../movielens-100k/ml-100k.zip \
+  https://files.grouplens.org/datasets/movielens/ml-100k.zip
+unzip ../movielens-100k/ml-100k.zip ml-100k/u.data -d ../movielens-100k
 awk -F'\t' 'BEGIN { print "user_id,item_id,timestamp" } { print $1 "," $2 "," $4 }' \
-  ml-100k/u.data > movielens_100k.csv
-uv run python -m topk_recommender evaluate movielens_100k.csv --k 10
+  ../movielens-100k/ml-100k/u.data > ../movielens-100k/interactions.csv
+uv run python -m topk_recommender evaluate ../movielens-100k/interactions.csv --k 10
 ```
 
 The licence terms are in the dataset's
@@ -193,18 +310,33 @@ scan and the tests. It needs Node.js and
 [gitleaks](https://github.com/gitleaks/gitleaks) as well as uv. `AGENTS.md` says how to
 work in the repo.
 
+A repo made from this one inherits the review workflow. It needs the Actions secrets
+`OPENROUTER_API_KEY` and `ANTHROPIC_API_KEY`, and each run is paid. Delete
+`.github/workflows/review-pull-requests.yaml` in a repo that does not use it.
+
 ## Files
 
 | File | What it holds |
 |---|---|
-| `topk_recommender/` | The package: the history, the swap points, the two scorers, the ranking, the evaluation and the commands |
+| `topk_recommender/swap_points.py` | The types of the three swap points |
+| `topk_recommender/command_line.py` | The two commands, and the three constants that name the built implementations |
+| `topk_recommender/interaction_history.py` | `Interaction`, `History` and `build_history` |
+| `topk_recommender/read_interactions_csv.py` | The built source |
+| `topk_recommender/item_similarity_scorer.py` | The built fit function |
+| `topk_recommender/popularity_scorer.py` | The fit function of the baseline |
+| `topk_recommender/recommend_top_k.py` | The one ranking function |
+| `topk_recommender/compare_with_popularity.py` | The built split, the hit count and the comparison |
+| `tests/` | One test file per module, on data made up inside each test |
 | `data/sample_interactions.csv` | The made-up sample file |
 | `data/make_sample_interactions.py` | The script that writes the sample file, from a fixed seed |
 | `AGENTS.md` | How to work in this repo |
 | `docs/agents/START.md` | The steps an agent follows once to make the recommender your own |
+| `docs/agents/` | The other files `AGENTS.md` points to: the checks, the standards, the review and the mistakes log |
 | `docs/SPEC.md` | How the recommender works, what is built and what is not |
 | `docs/spec/recommender.md` | The types, the swap points, the formulas, the errors and the rules |
 | `docs/DECISIONS.md` | What was chosen and what was turned down |
 | `docs/TECH_STACK.md` | The main technology choices |
+| `.github/workflows/ci.yaml` | The `check` job, which runs `npm run check` on every push |
+| `.github/workflows/review-pull-requests.yaml` | The review of every pull request by `ai-code-review`, which calls paid model APIs |
 | `CHANGELOG.md` | What changed in each version |
 | `LICENSE` | The MIT license |

@@ -168,6 +168,10 @@ uv run python -m topk_recommender evaluate <csv> --k <k>
 `recommend` prints a JSON array of objects with `item_id` and `score`, best first.
 `evaluate` prints a JSON object with the fields of `Comparison`. Both exit with 0.
 
+A wrong command line, such as a missing `--k` or a k that is not a whole number, is
+refused by the argument parser before `main` reads the file. It prints the usage on
+standard error and exits with 2.
+
 ## Errors
 
 Every input error is a `ValueError`. `main` prints its message on standard error, prints
