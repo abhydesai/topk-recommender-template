@@ -131,3 +131,10 @@ built.
 - Why: it tells the agent of someone who starts from the template how to begin: what to
   ask, what to run, and what to change.
 - Rejected or not built: the README's section on swap points as the only guidance.
+
+### 2026-12-04: a method from a library is an example in the README, and is not added as code
+
+- Why: the template installs nothing at run time and every line of its arithmetic can be
+  read. The example shows that such a method attaches as a fit function.
+- Rejected or not built: `implicit` as an optional dependency, with a module for its fit
+  function and a test that is skipped when the library is absent.

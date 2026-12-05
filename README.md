@@ -238,6 +238,86 @@ FIT_SCORER: FitScorer = fit_user_overlap
 Both commands now use it. `recommend` still leaves out the items the user has chosen,
 and `evaluate` still compares it with popularity on the same users.
 
+Two tests in `tests/test_command_line.py` compare a command's output with the built fit
+function, `fit_item_similarity`, by name. Name the new function there too, or the test
+of `recommend` fails.
+
+### An example: a fit function from a library
+
+A fit function can wrap a library. This one uses
+[`implicit`](https://github.com/benfred/implicit), a library under the MIT license for
+recommenders that learn from choices alone. Its alternating least squares fits a vector
+for each user and for each item, and a user's score for an item is the dot product of
+the two vectors. Save it as `topk_recommender/implicit_als_scorer.py`:
+
+```python
+"""A fit function from a library: matrix factorisation of choices, by `implicit`."""
+
+from collections.abc import Mapping
+from dataclasses import dataclass
+
+import numpy as np
+from implicit.als import AlternatingLeastSquares
+from scipy.sparse import csr_matrix
+
+from topk_recommender.interaction_history import History
+from topk_recommender.swap_points import Scorer
+
+
+@dataclass(frozen=True)
+class FactorScorer:
+    """A scorer in which a score is the dot product of a user's and an item's vector."""
+
+    user_vectors: np.ndarray
+    item_vectors: np.ndarray
+    row_by_user: Mapping[str, int]
+    items: tuple[str, ...]
+
+    def score_items(self, user_id: str) -> Mapping[str, float]:
+        """Return a score for every item, or none for a user who is not in the history."""
+        row = self.row_by_user.get(user_id)
+        if row is None:
+            return {}
+        scores = self.item_vectors @ self.user_vectors[row]
+        return dict(zip(self.items, scores.tolist(), strict=True))
+
+
+def fit_implicit_als(history: History) -> Scorer:
+    """Fit a vector per user and per item by alternating least squares."""
+    # Sorted ids and a fixed seed give the same vectors whatever the order of the rows.
+    row_by_user = {user: row for row, user in enumerate(sorted(history.items_by_user))}
+    items = tuple(sorted(history.users_by_item))
+    column_by_item = {item: column for column, item in enumerate(items)}
+    pairs = [
+        (row_by_user[user], column_by_item[item])
+        for user, chosen in history.items_by_user.items()
+        for item in chosen
+    ]
+    rows, columns = zip(*pairs, strict=True)
+    chosen_matrix = csr_matrix(
+        (np.ones(len(pairs), dtype=np.float32), (rows, columns)),
+        shape=(len(row_by_user), len(items)),
+    )
+    model = AlternatingLeastSquares(random_state=0)
+    model.fit(chosen_matrix, show_progress=False)
+    return FactorScorer(model.user_factors, model.item_factors, row_by_user, items)
+```
+
+The template installs no package at run time, so the project that uses this example
+adds the library:
+
+```sh
+uv add implicit
+```
+
+Then import `fit_implicit_als` in `topk_recommender/command_line.py` and name it in
+`FIT_SCORER`, as in the example above. To try it without adding the library to the
+project, leave out `uv add` and start each command with `uv run --with implicit` in
+place of `uv run`.
+
+The model has settings, such as the length of the vectors, and the example leaves each
+at the library's default. The run on a public dataset below has its hit count.
+
 ### What stays the same for every replacement
 
 These parts are not swap points. A use that needs one of them changed edits the module
@@ -263,32 +343,62 @@ tests check.
 
 ## A run on a public dataset
 
-On MovieLens 100K the built scorer finds more hidden items than popularity does, by a
-smaller margin than on the sample file. The run was made once by hand, on Dec 4 2026.
+On MovieLens 100K the built scorer finds more hidden items than popularity does, and
+matrix factorisation from the `implicit` library finds more than the built scorer. The
+library's own similarity between items gives the same lists as the built scorer. The
+runs were made by hand on Dec 4 2026.
 
 MovieLens 100K holds ratings of movies, collected by GroupLens at the University of
 Minnesota. Each rating was read as one interaction, whatever its value, because the
 template has no ratings.
 
-| Scorer | Users scored | Hits at k of 10 | Hit rate at k of 10 |
-|---|---|---|---|
-| Similarity between items, the built scorer | 943 | **103** | **0.109** |
-| Popularity | 943 | 81 | 0.086 |
+| Scorer | Users scored | Hits at k of 10 | Lowest and highest seed | Hit rate at k of 10 |
+|---|---|---|---|---|
+| Similarity between items, the built scorer | 943 | 103 | | 0.109 |
+| Popularity | 943 | 81 | | 0.086 |
+| `implicit` cosine similarity, every similar item kept | 943 | 103 | | 0.109 |
+| `implicit` alternating least squares, mean of 5 seeds | 943 | **127.0** | 122 to 134 | **0.135** |
+| `implicit` Bayesian personalised ranking, mean of 5 seeds | 943 | 124.0 | 122 to 127 | 0.131 |
 
-<sub>Bold marks the better of the two numbers.</sub><br>
+<sub>Bold marks the best number in each column.</sub><br>
 <sub>A hit is a user whose hidden item, the last one they rated, is in their list of
 10.</sub><br>
 <sub>The file has 100,000 ratings by 943 users of 1,682 items.</sub><br>
 <sub>For 415 of the 943 users, two or more ratings share the latest timestamp. The
-hidden item is then the one that comes last in the file, whose order is random.</sub>
+hidden item is then the one that comes last in the file, whose order is random.</sub><br>
+<sub>The three `implicit` rows are version 0.7.3 at its defaults, except that the cosine
+row keeps every similar item, as the built scorer does. Their lists were made by
+`recommend_top_k`, as the built scorer's are.</sub><br>
+<sub>Alternating least squares and Bayesian personalised ranking each fit a vector per
+user and per item from random starting values, so each was run with the seeds 0 to 4.
+The example under "Swap points" uses seed 0, which gave the highest count.</sub>
 
-The built scorer has 103 hits among the 943 users and popularity has 81. The template
-has no test of whether a difference of this size is chance, so the run shows that the
-commands work on data that was not made for them, and not how large the gain is.
+The built scorer has 103 hits among the 943 users, popularity has 81, and alternating
+least squares has 127.0 as the mean of five seeds. The library's cosine similarity has
+the same 103 hits as the built scorer. It also gave every user the same list of 10, so
+the built scorer computes the method as the library does.
+
+| Difference in hits at k of 10 | Difference | Low end of the 95% range | High end of the 95% range |
+|---|---|---|---|
+| The built scorer minus popularity | 22.0 | 1.0 | 42.0 |
+| Alternating least squares minus the built scorer | 24.0 | 5.6 | 42.8 |
+| Bayesian personalised ranking minus the built scorer | 21.0 | 2.0 | 39.8 |
+
+<sub>Each range comes from 10,000 resamples of the 943 users, with the same users drawn
+for both scorers. A method with seeds counts, for each user, the share of its five seeds
+that hit.</sub><br>
+<sub>The ranges were worked out outside the template, which has no such test. The "Not
+built" table of `docs/SPEC.md` says where one attaches.</sub>
+
+The built scorer is 22.0 hits above popularity, with a range of 1.0 to 42.0, and
+alternating least squares is 24.0 above the built scorer, with a range of 5.6 to 42.8.
+No range includes zero and each is wide, so the order of the three methods holds on
+this data and the size of each gap is uncertain. This is one dataset, with every rating
+read as a choice, so it does not show the order on other data.
 
 The data is not in this repo, because its licence does not allow redistribution. To
-repeat the run, download it into a folder beside the repo, so that no file of it can be
-committed, and write the three columns. From the repo's folder:
+repeat the first two rows, download it into a folder beside the repo, so that no file
+of it can be committed, and write the three columns. From the repo's folder:
 
 ```sh
 mkdir ../movielens-100k
@@ -299,6 +409,9 @@ awk -F'\t' 'BEGIN { print "user_id,item_id,timestamp" } { print $1 "," $2 "," $4
   ../movielens-100k/ml-100k/u.data > ../movielens-100k/interactions.csv
 uv run python -m topk_recommender evaluate ../movielens-100k/interactions.csv --k 10
 ```
+
+With `fit_implicit_als` from the example named in `FIT_SCORER`, the same `evaluate`
+command gives the count for seed 0 of alternating least squares.
 
 The licence terms are in the dataset's
 [README](https://files.grouplens.org/datasets/movielens/ml-100k-README.txt). The dataset
