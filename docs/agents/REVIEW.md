@@ -5,10 +5,6 @@ review is made by `ai-code-review` (https://github.com/abhydesai/ai-code-review)
 sends the change to several models and reports findings. Its `README.md` says how to set
 it up.
 
-On GitHub, `.github/workflows/review-pull-requests.yaml` runs the same review on every
-pull request that is not a draft, and again on each new commit pushed to it. It posts
-the findings as a review comment. Each run calls paid model APIs.
-
 When the work is large and built in stages, suggest to the person a review at the end of
 each stage, and do not wait for the end of the work. Reviewers given too much to read at
 once can make mistakes.
