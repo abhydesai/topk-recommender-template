@@ -13,6 +13,24 @@ The project knows only users, items and interactions. Nothing in it belongs to o
 domain, so it serves a shop, a library, a music service or a game by changing the file
 it reads.
 
+## What it does
+
+- **A top-k list for one user.** From a CSV of which users chose which items and when, it
+  returns the k items a user has not chosen and is most likely to choose next.
+- **Similarity between items.** An item scores high when the users who chose it also
+  chose the items this user chose. It has no settings and needs no training.
+- **Popularity as the fallback.** A user with little or no history still gets a full
+  list, filled in order of popularity.
+- **An evaluation.** It hides each user's last item, builds the lists from the rest, and
+  reports how often the hidden item is in the list, beside the same rate for a list of
+  the most popular items.
+- **Two commands**, `recommend` and `evaluate`, with JSON output, and a made-up sample
+  file so both run on a fresh clone.
+
+It has no learned model, no saved model and no HTTP service. The full list of what is left
+out is in the
+["Not built" table of `docs/SPEC.md`](docs/SPEC.md#not-built-and-where-each-attaches).
+
 ## How it works
 
 ![The two commands and the parts they pass through](docs/images/architecture.svg)
