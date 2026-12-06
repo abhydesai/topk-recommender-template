@@ -432,10 +432,6 @@ scan and the tests. It needs Node.js and
 [gitleaks](https://github.com/gitleaks/gitleaks) as well as uv. `AGENTS.md` says how to
 work in the repo.
 
-A repo made from this one inherits the review workflow. It needs the Actions secrets
-`OPENROUTER_API_KEY` and `ANTHROPIC_API_KEY`, and each run is paid. Delete
-`.github/workflows/review-pull-requests.yaml` in a repo that does not use it.
-
 ## Files
 
 | File | What it holds |
@@ -459,6 +455,5 @@ A repo made from this one inherits the review workflow. It needs the Actions sec
 | `docs/DECISIONS.md` | What was chosen and what was turned down |
 | `docs/TECH_STACK.md` | The main technology choices |
 | `.github/workflows/ci.yaml` | The `check` job, which runs `npm run check` on every push |
-| `.github/workflows/review-pull-requests.yaml` | The review of every pull request by `ai-code-review`, which calls paid model APIs |
 | `CHANGELOG.md` | What changed in each version |
 | `LICENSE` | The MIT license |
