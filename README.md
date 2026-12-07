@@ -443,6 +443,14 @@ is described in: F. Maxwell Harper and Joseph A. Konstan. 2015. The MovieLens Da
 History and Context. ACM Transactions on Interactive Intelligent Systems 5, 4, Article
 19. https://doi.org/10.1145/2827872
 
+## At scale
+
+Each command reads the whole file and fits the scorer again, so the first break comes
+with the second list asked for, at any size of file: every list pays for the full
+build. The breaks that follow, as users, items, interactions and lists grow, are listed
+in order with their fix and where it attaches in
+["At scale" in `docs/SPEC.md`](docs/SPEC.md#at-scale-what-breaks-first-and-where-the-fix-attaches).
+
 ## Change the template
 
 `npm run check` runs the formatter check, the linter, the type checker, the secrets

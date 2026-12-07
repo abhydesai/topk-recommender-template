@@ -129,6 +129,28 @@ The types, the swap points, the formulas, the errors and the rules are in
 | An explanation with each item | The built scorer, which holds the similarities, and a field on `Recommendation` |
 | A live experiment, and a log of the lists shown | The caller of `recommend_top_k` |
 
+## At scale: what breaks first, and where the fix attaches
+
+Each command runs as one process. It reads the whole file, builds the history and fits
+the scorer in that process's memory, and saves nothing when it ends. Each row below is a
+break that comes with growth, in the order it comes, and the fix in this design.
+
+| What breaks | What grows | The sign | The fix | Where it attaches |
+|---|---|---|---|---|
+| Every list rebuilds the history and the scorer | Lists asked for. The file does not need to grow | Each `recommend` takes the time to read the file and fit the scorer, whatever the user and k | A caller that builds the history and the scorer once and calls `recommend_top_k` for each user, or makes the lists for all users in one run. The Python functions already allow it | A new entry module beside `command_line.py` that calls `recommend_top_k`. No swap point changes |
+| The built scorer's fit takes too long. It visits every two items of each user | The items each user has chosen. The fit's work grows with the square of that number | Fit time grows faster than the file, and a few users with long histories take most of it. `recommend` and `evaluate` both slow down before the first list | A fit function whose work does not grow with the square of a user's items, such as matrix factorisation, as in the README's example with `implicit` | A new implementation of `FitScorer`, named in `FIT_SCORER` |
+| The built scorer runs out of memory. Its dictionaries hold a similarity for every two items that share a user, once in each direction | Items, and the item pairs that share a user | Memory grows during the fit until the process stops | Sparse matrices, or a vector for each user and each item, as in matrix factorisation | A new implementation of `FitScorer`. The "Not built" table puts sparse matrices inside a scorer |
+| `evaluate` takes too long. It makes two lists for every scored user, one from the candidate and one from popularity | Users with two or more items, and items | `evaluate` takes many times as long as `recommend` on the same file | A split that hides an item for a sample of users only. The hit rate then rests on fewer users. The selection in the next row also shortens each list | A new implementation of `SplitHistory`, named in `SPLIT_HISTORY`. `count_hits` scores only the users the split returns |
+| Each list sorts every item the user has not chosen before the cut to k | Items in the history, and lists asked of a caller that keeps the scorer | Time per list grows with the number of items, whatever k is | Select the k best by the same order (score, then popularity, then item id) without sorting the other candidates. Every candidate is still looked at | `recommend_top_k`, which is not a swap point. The candidates come from the history, so a scorer that scores fewer items does not shorten them |
+| Reading and building the history runs out of memory. `read_interactions_csv` returns every row in a list, `build_history` sorts every row before it drops repeats, and `History` holds each pair twice, in `items_by_user` and `users_by_item` | Rows in the file, repeats included | Memory and time grow before the fit starts | Sort and drop repeats in the store the source reads, so `build_history` gets each user and item pair once. When the pairs no longer fit, a `History` that holds them as integer ids or in a store | A new implementation of `ReadInteractions`, named in `READ_INTERACTIONS`, for the source. `build_history` and `History` in `interaction_history.py`, which are not swap points, for the rest |
+| Lists miss the choices made since the fit, in a caller that keeps the scorer | New interactions, and the time a full rebuild takes | A user's list still holds items the user chose since the fit, a user new since the fit gets the popularity order, and an item first chosen since the fit is in no list | Rebuild on a schedule. When a rebuild takes longer than the lists may lag, a saved model and updates without a rebuild | Between the fit and the ranking, in `command_line.py` as the "Not built" table says, and in the entry module of the first row |
+| Each copy of the caller, one running instance, holds and fits its own history and scorer | Copies, when one cannot serve the lists asked for | Memory across copies is the number of copies times one history and scorer, and a new copy serves no list until its fit ends | Fit once, save the scorer with the history it was built from, and have each copy load both | The saved model of the row above, between the fit and the ranking |
+
+The first row comes with the second list asked for, at any size of file. The rows that
+change the code around the swap points are the entry module, the ranking in
+`recommend_top_k`, `build_history` and `History`, and the saved model; the fit and the
+split are a new implementation of an existing swap point.
+
 ## Areas
 
 - Recommender: the types, the swap points, the formulas, the errors and the rules.
