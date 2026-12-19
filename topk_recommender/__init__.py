@@ -1,1 +1,1 @@
-"""A small top-k recommender to start from."""
+"""A template for a top-k recommender."""

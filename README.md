@@ -1,6 +1,6 @@
 # Top-k recommender template
 
-A small top-k recommender to start from. It reads a history of which users chose which
+A template for a top-k recommender. It reads a history of which users chose which
 items, and returns for one user the k items they have not chosen and are most likely to
 choose next. It also reports how often its lists find an item a user went on to choose,
 beside the same count for a list of the most popular items.
