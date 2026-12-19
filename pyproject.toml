@@ -1,7 +1,7 @@
 [project]
 name = "topk-recommender-template"
 version = "2026.12.5"
-description = "A small top-k recommender to start from."
+description = "A template for a top-k recommender."
 requires-python = ">=3.12"
 readme = "README.md"
 license = "MIT"
