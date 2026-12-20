@@ -5,9 +5,9 @@ items, and returns for one user the k items they have not chosen and are most li
 choose next. It also reports how often its lists find an item a user went on to choose,
 beside the same count for a list of the most popular items.
 
-It is a template, not a finished product. It builds the least that makes a recommender
-work, puts each part that differs between uses behind a swap point, and lists what it
-leaves out and where each would attach.
+As a template, it builds the least that makes a recommender work, puts each part that
+differs between uses behind a swap point, and lists what it leaves out and where each
+would attach.
 
 The project knows only users, items and interactions. Nothing in it belongs to one
 domain, so it serves a shop, a library, a music service or a game by changing the file
